@@ -47,10 +47,11 @@ export interface Answer {
   selected: Letter[];
 }
 
-export type Mode = 'all' | 'wrong' | 'bookmarks';
+/** Which questions a run takes. Not a "mode": practice is the only mode. */
+export type RunSelection = 'all' | 'wrong' | 'bookmarks';
 
 export interface RunOptions {
-  mode: Mode;
+  selection: RunSelection;
   shuffleQuestions: boolean;
   shuffleOptions: boolean;
   /** UI passes Date.now(); tests pass a constant. */
@@ -58,7 +59,7 @@ export interface RunOptions {
 }
 
 export interface Run {
-  mode: Mode;
+  selection: RunSelection;
   /** Question numbers in run order. */
   order: number[];
   /** Per question, original letters in display order. */

@@ -93,7 +93,7 @@ validateQuestions(file: unknown, exhibitNames: string[], opts?: { count?: number
 
 Pure. Returns human-readable errors (`"#12: answer has 1 letter, pick is 2"`), `[]` when valid. Checks every rule in the table above (including that `answer`, `examtopics` and every `votes[].answer` use only existing option letters); with `count`, also that numbers are exactly `1…count`.
 
-`npm run validate` → `node scripts/validate.ts private` with `count: 84`; `npm run validate -- fixtures` checks the fixture (no count). Exit code 1 and one error per line on failure. CI runs the fixture form.
+`npm run validate` → `node scripts/validate.ts private` with `count: 84`. `count: 84` is enforced **only for the default `private` dir**, in both `validate` and `encrypt`; any other dir (`fixtures`, `private/parts/<range>` for a partial transcription) validates without a count. Exit code 1 and one error per line on failure. CI runs the fixture form.
 
 ## 2. Bundle — `public/bundle.bin`
 
@@ -145,13 +145,13 @@ EXAMFORTI_PASSWORD=latihan npm run encrypt -- fixtures out.bin
 
 Reads `<dir>/questions.json` and `<dir>/exhibits/*`, runs `validateQuestions` (aborts on any error), inlines exhibits as data URLs (mime from extension), writes the bundle. Missing `EXAMFORTI_PASSWORD` → exit 1. The password is only ever read from the environment, never from a file or argument. Changing the password = run it again with the new one and commit `public/bundle.bin`. Old bundles stay in git history and still open with the old password; see [ADR 0002](adr/0002-encrypted-bundle-format.md). Use a strong passphrase (4+ random words).
 
-The fixture password is `latihan` (public on purpose: the fixture is made up).
+The fixture password is `latihan` (public on purpose: the fixture is made up). Until the real bundle replaces it, `public/bundle.bin` is the **fixture bundle** (made with `EXAMFORTI_PASSWORD=latihan npm run encrypt -- fixtures public/bundle.bin`), committed as a placeholder so the site and the browser smoke test run. The encrypt ticket commits it; the real bundle overwrites it.
 
 ## 3. Progress — `src/progress/store.ts`
 
 One localStorage key, `examforti:v1`, holding JSON. **No question text** goes in it, only numbers and letters.
 
-Types `Progress`, `Answer`, `Run`, `Mode` and `RunOptions` live in `src/data/types.ts` (shared by the store and the engine):
+Types `Progress`, `Answer`, `Run`, `RunSelection` and `RunOptions` live in `src/data/types.ts` (shared by the store and the engine):
 
 ```ts
 interface Answer { selected: Letter[] }   // latest selection, original letters
@@ -173,16 +173,24 @@ resetProgress(storage?: Storage): Progress  // clears the key, returns empty pro
 
 `storage` defaults to `localStorage`; tests pass a stub.
 
+**Stored-run guard.** The store doesn't know the questions, so the guard is a separate pure function in `store.ts`, called once after unlock:
+
+```ts
+dropStaleRun(p: Progress, questions: Question[]): Progress
+```
+
+It sets `run: null` when the stored run no longer matches the bundle: a number in `order` that isn't a question, or an `optionOrder` entry that isn't exactly that question's option letters (e.g. after a re-transcription). Answers and bookmarks are kept. The UI saves the result.
+
 ## 4. Practice engine — `src/engine/practice.ts`
 
 Pure functions, no DOM, no storage, no `Math.random` (randomness comes from `seed`).
 
 ```ts
 // from src/data/types.ts
-type Mode = 'all' | 'wrong' | 'bookmarks';
-interface RunOptions { mode: Mode; shuffleQuestions: boolean; shuffleOptions: boolean; seed: number } // seed: UI Date.now(), tests a constant
+type RunSelection = 'all' | 'wrong' | 'bookmarks';   // not a "mode": practice is the only mode
+interface RunOptions { selection: RunSelection; shuffleQuestions: boolean; shuffleOptions: boolean; seed: number } // seed: UI Date.now(), tests a constant
 interface Run {
-  mode: Mode;
+  selection: RunSelection;
   order: number[];                       // question numbers in run order
   optionOrder: Record<number, Letter[]>; // per question, original letters in display order
   position: number;                      // index into order; === order.length when finished
@@ -190,10 +198,11 @@ interface Run {
 }
 
 // defined in practice.ts
-interface ShownOption { label: Letter; letter: Letter; text: string } // label = shown letter, letter = original
+interface ShownOption { label: Letter; letter: Letter; text: string } // label = shown label, letter = original
 
 buildRun(questions: Question[], progress: Progress, opts: RunOptions): Run
 shownOptions(q: Question, run: Run): ShownOption[]
+toLabels(q: Question, run: Run, letters: Letter[]): Letter[]   // original letters → shown labels, sorted by label
 isCorrect(q: Question, selected: Letter[]): boolean          // original letters, order-free
 answer(progress: Progress, q: Question, selected: Letter[]): Progress  // sets answers[q.number] and run.selected[q.number]
 toggleBookmark(progress: Progress, n: number): Progress
@@ -204,8 +213,9 @@ summarise(questions: Question[], run: Run): { total: number; answered: number; r
 
 Rules:
 
-- `mode: 'wrong'` takes `wrongSet(questions, progress)`; `'bookmarks'` takes `progress.bookmarks` (numbers not in `questions` dropped). Without `shuffleQuestions` every mode is **ascending by number**. An empty selection gives a run with `order: []` (the UI says so in Indonesian).
+- `selection: 'wrong'` takes `wrongSet(questions, progress)`; `'bookmarks'` takes `progress.bookmarks` (numbers not in `questions` dropped). Without `shuffleQuestions` every selection is **ascending by number**. An empty selection gives a run with `order: []` (the UI says so in Indonesian).
 - Selections are always in **original** letters; the UI maps a clicked label through `ShownOption.letter`. The key follows the option, not the letter.
+- Everything the UI shows in letters (answer key, ExamTopics answer, each vote's answer) goes through `toLabels`. Without option shuffle it returns the letters unchanged.
 - `answer()` throws an `Error` when `progress.run` is `null`; the UI only calls it inside a run.
 - Re-answering a question within a run is allowed: the latest selection wins, in both `run.selected` and `progress.answers`.
 - A question leaves the wrong set as soon as its latest answer is right, and enters it when its latest answer is wrong.

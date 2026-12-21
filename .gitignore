@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# plaintext questions, exhibits and video frames: never commit
+private/
+*.mp4
+.env

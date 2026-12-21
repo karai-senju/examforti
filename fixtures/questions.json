@@ -35,7 +35,7 @@
         { "answer": ["A", "C"], "percent": 70 },
         { "answer": ["A", "B"], "percent": 30 }
       ],
-      "explanation": "Fixture only. The exhibit has dark and light squares and nothing else. Our key follows the community vote (AC), not the ExamTopics answer (AB)."
+      "explanation": "Fixture only. The exhibit has dark and light squares and nothing else. Our key follows the community vote (dark and light squares), not the ExamTopics answer (dark squares and circles)."
     },
     {
       "number": 3,
@@ -50,7 +50,7 @@
       "answer": ["C"],
       "examtopics": ["A"],
       "votes": null,
-      "explanation": "Fixture only. The fictional Quibble has seven legs; the ExamTopics answer (A) is wrong here and the video shows no community vote."
+      "explanation": "Fixture only. The fictional Quibble has seven legs; the ExamTopics answer of three is wrong here and the video shows no community vote."
     }
   ]
 }

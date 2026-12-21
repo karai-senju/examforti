@@ -19,7 +19,7 @@ export interface Question {
   exhibits: string[];
   options: Option[];
   /** 1 = single, 2 or 3 = multi ("Choose two/three"). */
-  pick: number;
+  pick: 1 | 2 | 3;
   /** Our answer key, in original letters. Length equals pick. */
   answer: Letter[];
   examtopics: Letter[];
@@ -37,4 +37,44 @@ export interface QuestionFile {
 /** What the bundle decrypts to: the question file plus every exhibit as a data URL. */
 export interface BundleData extends QuestionFile {
   exhibits: Record<string, string>;
+}
+
+// Progress and runs (docs/api.md §3–§4). Only selections are stored; right/wrong is
+// always computed with isCorrect(q, selected), so a corrected answer key re-grades old answers.
+
+export interface Answer {
+  /** Latest selection, original letters. */
+  selected: Letter[];
+}
+
+export type Mode = 'all' | 'wrong' | 'bookmarks';
+
+export interface RunOptions {
+  mode: Mode;
+  shuffleQuestions: boolean;
+  shuffleOptions: boolean;
+  /** UI passes Date.now(); tests pass a constant. */
+  seed: number;
+}
+
+export interface Run {
+  mode: Mode;
+  /** Question numbers in run order. */
+  order: number[];
+  /** Per question, original letters in display order. */
+  optionOrder: Record<number, Letter[]>;
+  /** Index into order; === order.length when finished. */
+  position: number;
+  /** Latest selection per question within this run, original letters. */
+  selected: Record<number, Letter[]>;
+}
+
+/** localStorage key `examforti:v1`. Numbers and letters only, never question text. */
+export interface Progress {
+  v: 1;
+  /** By question number. */
+  answers: Record<number, Answer>;
+  bookmarks: number[];
+  /** In-progress run, for "Lanjutkan". */
+  run: Run | null;
 }

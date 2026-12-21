@@ -10,7 +10,10 @@ The repo is public, so questions and exhibits ship as a single file, `public/bun
 
 ## Consequences
 
-- A wrong password and a tampered file look the same (GCM auth failure); the UI shows one friendly message for both.
+- A wrong password and a tampered ciphertext look the same (GCM auth failure): both are `WrongPasswordError`. A missing or malformed file is `BundleFormatError` and gets a different message ("Data soal gagal dimuat"), so a 404 never tells the learner their password is wrong.
 - The iteration count lives in the header, so tests can encrypt with a low count and the browser still reads it; a future bump needs no format change.
 - Changing the password means re-running the encrypt script with the new `EXAMFORTI_PASSWORD` and committing the new `bundle.bin`. The password never lives in a file in the repo.
+- **Rotation does not protect old bundles.** Every earlier `bundle.bin` stays public in git history and still opens with the password it was made with. A leaked password exposes every bundle made with it, forever; rotating only protects bundles made afterwards. Rewriting history is out of scope.
+- **The bundle can be brute-forced offline**, with no rate limit, for as long as it exists. 600 000 PBKDF2 rounds only slow each guess down, so `EXAMFORTI_PASSWORD` must be a strong passphrase (4+ random words), not a short word.
+- The header is untrusted: `decryptBundle` rejects files under 52 bytes and iteration counts outside 1 000–10 000 000 as `BundleFormatError` before deriving a key.
 - Nothing derived from the password is stored; every visit unlocks again (spec user story 3).

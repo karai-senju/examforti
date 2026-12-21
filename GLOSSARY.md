@@ -14,3 +14,6 @@
 - **Shuffle**: randomised question order and option order (letters are re-labelled on screen; the key follows the option, not the letter).
 - **Bundle**: all questions and exhibits as one AES-GCM encrypted file in the repo. The plaintext lives only in `private/`, never in git.
 - **Unlock**: typing the password to decrypt the bundle. Asked on every visit; never remembered.
+- **Pick**: how many options a question wants: 1 for single, 2 or 3 for multi. The data field that encodes the kind.
+- **Run**: one practice pass over a chosen set (all, wrong set or bookmarks) in a fixed order; ends with a summary. The in-progress run is kept in progress so "Lanjutkan" resumes it.
+- **Fixture**: made-up questions and exhibit in `fixtures/`, committed, for tests and CI. Never real exam content.

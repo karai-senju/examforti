@@ -1,0 +1,5 @@
+# Static site in vanilla TypeScript and Vite, no UI framework, no backend
+
+The site is a handful of screens (unlock, home, question, grid, summary) hosted on GitHub Pages, so it is plain TypeScript on the DOM, built by Vite (`base: './'` so it works under `/examforti/`), and tested with Vitest. No React/Vue/Svelte: a framework would be the biggest dependency for the least gain, and the logic that matters lives in pure modules (practice engine, bundle crypto, validator) that need no framework at all. Build-time scripts are `.ts` files run straight by Node ≥ 22.18 (built-in type stripping), so there is no `tsx`/`ts-node`; this is why `tsconfig.json` sets `erasableSyntaxOnly` (no enums, no namespaces, no parameter properties) and imports carry the `.ts` extension.
+
+Allowed dependencies: `typescript`, `vite`, `vitest`, plus `@types/node` for `scripts/` and `@playwright/test` for the browser smoke test when those tickets land. Anything else needs a line in the pull request saying why a few lines of code won't do.

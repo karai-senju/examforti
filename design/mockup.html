@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>examforti — mockup (PROTOTYPE, soal contoh buatan sendiri)</title>
+<style>
+/* Tokens: sama dengan docs/design.md */
+:root{
+  --bg:#0f1220;--surface:#181c30;--surface-2:#20253d;--border:#2d3354;
+  --text:#eef0f8;--muted:#a3a9c4;--accent:#8b98ff;--on-accent:#0f1220;
+  --ok:#4ade80;--warn:#fbbf24;--bad:#ff8a98;
+  --ok-bg:rgba(74,222,128,.12);--bad-bg:rgba(255,138,152,.12);--accent-bg:rgba(139,152,255,.14);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"JetBrains Mono",Menlo,monospace;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --r-sm:8px;--r-md:14px;--r-lg:22px;
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+  --ease:cubic-bezier(.2,.7,.2,1);--t-fast:150ms;--t-base:240ms;--t-slow:420ms;
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#f5f6fb;--surface:#fff;--surface-2:#eceffa;--border:#d5d9ec;
+  --text:#161a2e;--muted:#566080;--accent:#4a5bdc;--on-accent:#fff;
+  --ok:#146c36;--warn:#9a5700;--bad:#c0283d;
+  --ok-bg:rgba(20,108,54,.10);--bad-bg:rgba(192,40,61,.09);--accent-bg:rgba(74,91,220,.10);
+  --shadow:0 8px 24px rgba(30,40,90,.12);}}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}body{font:400 16px/1.5 var(--font);background:var(--bg);color:var(--text);min-height:100dvh;
+  background-repeat:no-repeat;background-image:radial-gradient(60rem 30rem at 85% -10%,var(--accent-bg),transparent 60%)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:var(--r-sm)}
+.app{max-width:720px;margin:0 auto;padding:var(--s4) var(--s4) var(--s7)}
+.screen{display:none}.screen:not(.on){display:none!important}.screen.on{display:block;animation:in var(--t-slow) var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateX(-24px)}}
+@keyframes inR{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+h1{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.3;font-weight:650}
+.muted{color:var(--muted)}.small{font-size:14px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* tombol */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:48px;padding:0 var(--s5);
+  border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);cursor:pointer;font-weight:600;
+  transition:transform var(--t-fast) var(--ease),background var(--t-fast),box-shadow var(--t-base)}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:0 6px 18px var(--accent-bg)}
+.btn.danger{color:var(--bad);background:transparent}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.block{width:100%}
+.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:transform var(--t-fast),background var(--t-fast)}
+.icon-btn:hover{background:var(--surface-2)}.icon-btn:active{transform:scale(.92)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--s5);box-shadow:var(--shadow)}
+.logo{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#b58bff);color:var(--on-accent)}
+.logo svg{width:30px;height:30px}
+/* unlock */
+.center{min-height:80dvh;display:grid;place-items:center}
+.unlock{width:100%;max-width:400px;display:grid;gap:var(--s4);text-align:center;justify-items:center}
+.field{width:100%;text-align:left;display:grid;gap:var(--s2)}
+.field label{font-size:14px;font-weight:600}
+.field input{min-height:48px;padding:0 var(--s4);border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);width:100%}
+.field input[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:14px;min-height:21px;display:flex;gap:var(--s2);align-items:center}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+/* home */
+.stagger>*{animation:in var(--t-slow) var(--ease) both}
+.stagger>*:nth-child(2){animation-delay:60ms}.stagger>*:nth-child(3){animation-delay:120ms}.stagger>*:nth-child(4){animation-delay:180ms}.stagger>*:nth-child(5){animation-delay:240ms}
+.hero{display:flex;gap:var(--s4);align-items:center;margin:var(--s4) 0 var(--s5)}
+.hero p{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-bottom:var(--s4)}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s4);display:grid;gap:var(--s1)}
+.stat b{font-size:28px;line-height:1.1;letter-spacing:-.02em}.stat span{font-size:13px;color:var(--muted)}
+.bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#b58bff);transition:width var(--t-slow) var(--ease)}
+.progress-row{display:grid;gap:var(--s2);margin-bottom:var(--s5)}
+.progress-row div.l{display:flex;justify-content:space-between;font-size:14px}
+.actions{display:grid;gap:var(--s3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.badge{min-width:24px;height:24px;padding:0 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent);font-size:13px;font-weight:700;display:inline-grid;place-items:center}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);min-height:56px;cursor:pointer;width:100%;text-align:left}
+.switch .t{width:46px;height:28px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);position:relative;transition:background var(--t-base);flex:none}
+.switch .t::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform var(--t-base) var(--ease),background var(--t-base)}
+.switch[aria-checked=true] .t{background:var(--accent-bg);border-color:var(--accent)}
+.switch[aria-checked=true] .t::after{transform:translateX(18px);background:var(--accent)}
+/* practice */
+.top{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3)}
+.top .grow{flex:1;min-width:0}
+.top .meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:var(--s2)}
+.qwrap.next{animation:inR var(--t-base) var(--ease) both}.qwrap.prev{animation:inL var(--t-base) var(--ease) both}
+.qno{display:inline-flex;gap:var(--s2);align-items:center;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:4px 12px;border-radius:99px}
+.stem{font-size:18px;line-height:1.55;margin:var(--s3) 0 var(--s4);font-weight:500}
+.hint{font-size:14px;color:var(--muted);margin-bottom:var(--s3);display:flex;gap:var(--s2);align-items:center}
+.exhibit{display:block;width:100%;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:var(--s2);margin-bottom:var(--s4);cursor:zoom-in;position:relative;transition:border-color var(--t-fast),transform var(--t-fast)}
+.exhibit:hover{border-color:var(--accent)}.exhibit svg.art{width:100%;height:auto;display:block;border-radius:var(--r-sm)}
+.exhibit[hidden]{display:none}.exhibit .z{padding:var(--s2) var(--s2) var(--s1);font-size:13px;display:flex;gap:6px;align-items:center;justify-content:center;color:var(--muted)}
+.opts{display:grid;gap:var(--s3);list-style:none;padding:0}
+.opt{display:flex;gap:var(--s3);align-items:flex-start;width:100%;text-align:left;min-height:56px;padding:var(--s3) var(--s4);border-radius:var(--r-md);border:1.5px solid var(--border);background:var(--surface);cursor:pointer;
+  transition:border-color var(--t-fast),background var(--t-fast),transform var(--t-fast) var(--ease);animation:in var(--t-base) var(--ease) both}
+.opts li:nth-child(2) .opt{animation-delay:50ms}.opts li:nth-child(3) .opt{animation-delay:100ms}.opts li:nth-child(4) .opt{animation-delay:150ms}.opts li:nth-child(5) .opt{animation-delay:200ms}
+.opt:hover{border-color:var(--accent);transform:translateX(3px)}
+.opt .k{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--surface-2);transition:background var(--t-fast),color var(--t-fast)}
+.opt .x{flex:1;padding-top:3px}
+.opt .m{width:24px;height:24px;margin-top:4px;flex:none;display:none}
+.opt[aria-checked=true]{border-color:var(--accent);background:var(--accent-bg)}
+.opt[aria-checked=true] .k{background:var(--accent);color:var(--on-accent)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);animation:pop var(--t-slow) var(--ease)}
+.opt.right .k{background:var(--ok);color:var(--bg)}.opt.right .m{display:block;color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);animation:shake .4s}
+.opt.wrong .k{background:var(--bad);color:var(--bg)}.opt.wrong .m{display:block;color:var(--bad)}
+.opt.missed{border-style:dashed;border-color:var(--ok)}.opt.missed .m{display:block;color:var(--ok)}
+.opts.locked .opt{cursor:default;transform:none}
+@keyframes pop{40%{transform:scale(1.02)}}
+.feedback{margin-top:var(--s4);border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);overflow:hidden;display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--t-slow) var(--ease),opacity var(--t-base);opacity:0}
+.feedback.show{grid-template-rows:1fr;opacity:1}
+.feedback>div{min-height:0;overflow:hidden}
+.fb-in{padding:var(--s4) var(--s5) var(--s5);display:grid;gap:var(--s3)}
+.verdict{display:flex;align-items:center;gap:var(--s3);font-weight:700;font-size:18px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+.feedback p.ex{line-height:1.6}
+.cmp{display:grid;gap:var(--s2);padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--surface-2);font-size:14px}
+.cmp .row{display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
+.cmp .diff{color:var(--warn);font-weight:600;display:flex;gap:var(--s2);align-items:center}
+.vote{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px;margin-top:var(--s1)}.vote i{display:block;background:var(--accent)}.vote i+i{background:var(--warn)}
+.nav{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s3);margin-top:var(--s5);align-items:center}
+.bm[aria-pressed=true]{color:var(--warn);border-color:var(--warn);background:rgba(251,191,36,.12)}
+.bm[aria-pressed=true] svg{fill:currentColor;animation:pop var(--t-base) var(--ease)}
+.keys{margin-top:var(--s5);font-size:13px;color:var(--muted);display:none}
+kbd{font:600 12px var(--mono);padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2)}
+/* dialog */
+dialog{margin:auto;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);color:var(--text);padding:0;box-shadow:var(--shadow);max-width:min(92vw,640px);width:100%}
+dialog::backdrop{background:rgba(5,7,16,.6);backdrop-filter:blur(3px)}
+dialog[open]{animation:in var(--t-base) var(--ease)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:var(--s4) var(--s4) var(--s2) var(--s5)}
+.db{padding:var(--s2) var(--s5) var(--s5);display:grid;gap:var(--s4)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:var(--s2);max-height:52dvh;overflow:auto;padding:4px}
+.cell{position:relative;height:48px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface-2);font-weight:600;font-size:14px;cursor:pointer;transition:transform var(--t-fast) var(--ease)}
+.cell:hover{transform:scale(1.08)}
+.cell.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.cell.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.cell.cur{outline:3px solid var(--accent);outline-offset:1px}
+.cell.bm::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;background:var(--warn);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s4);font-size:13px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:5px;border:1.5px solid var(--border);display:inline-block}
+.legend .r{border-color:var(--ok);background:var(--ok-bg)}.legend .w{border-color:var(--bad);background:var(--bad-bg)}.legend .b{background:var(--warn);border-color:var(--warn);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+.zoomwrap{overflow:auto;max-height:70dvh;padding:var(--s2)}.zoomwrap svg{width:200%;min-width:640px;height:auto;display:block}
+/* summary */
+.ring{position:relative;width:180px;height:180px;margin:var(--s4) auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .bg{stroke:var(--surface-2)}.ring .fg{stroke:url(#g);stroke-dasharray:452;stroke-dashoffset:452;transition:stroke-dashoffset 1.1s var(--ease)}
+.ring .n{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:40px;font-weight:700;letter-spacing:-.03em}
+.ring .n small{display:block;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
+.list{display:grid;gap:var(--s2);list-style:none;padding:0}
+.list li{display:flex;gap:var(--s3);align-items:center;padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--surface-2);font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--surface-2);border:1px solid var(--border);padding:var(--s3) var(--s5);border-radius:99px;opacity:0;pointer-events:none;transition:all var(--t-base) var(--ease);box-shadow:var(--shadow);font-size:14px;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.demo{position:fixed;bottom:8px;left:8px;opacity:.8;font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:2px 10px;border-radius:99px;z-index:5}
+@media (max-width:480px){.two{grid-template-columns:1fr}}
+@media (min-width:900px){.app{padding-top:var(--s6)}.keys{display:block}h1{font-size:32px}.stem{font-size:19px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<span class="demo">MOCKUP · soal contoh buatan sendiri</span>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b98ff"/><stop offset="1" stop-color="#b58bff"/></linearGradient>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+<symbol id="i-bm" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H5z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.500 6-3v-4.500"/></symbol>
+</svg>
+<main class="app">
+
+<!-- 1. KUNCI -->
+<section id="unlock" class="screen on center" aria-labelledby="u-h">
+  <form class="unlock stagger" id="uf" autocomplete="off">
+    <div class="logo"><svg class="i"><use href="#i-cap"/></svg></div>
+    <div><h1 id="u-h">examforti</h1><p class="muted">Latihan soal NSE4_FGT_AD-7.6</p></div>
+    <div class="field">
+      <label for="pw">Kata sandi</label>
+      <input id="pw" type="password" aria-describedby="pw-err" placeholder="Masukkan kata sandi">
+      <div class="err" id="pw-err" role="alert" aria-live="assertive"></div>
+    </div>
+    <button class="btn primary block" type="submit"><svg class="i"><use href="#i-lock"/></svg>Buka kunci</button>
+    <p class="muted small">Soal terenkripsi dan hanya dibuka di browser ini. (Mockup: ketik <kbd>demo</kbd>)</p>
+  </form>
+</section>
+
+<!-- 2. BERANDA -->
+<section id="home" class="screen" aria-labelledby="h-h">
+  <div class="stagger">
+    <div class="hero"><div class="logo"><svg class="i"><use href="#i-cap"/></svg></div>
+      <div><h1 id="h-h">NSE4_FGT_AD-7.6</h1><p>Latihan 84 soal · semua tersimpan di browser ini</p></div></div>
+    <div>
+      <div class="stats" aria-label="Ringkasan progres">
+        <div class="stat"><b data-count="31">0</b><span>Terjawab</span></div>
+        <div class="stat"><b data-count="24" style="color:var(--ok)">0</b><span>Benar</span></div>
+        <div class="stat"><b data-count="5" style="color:var(--warn)">0</b><span>Ditandai</span></div>
+      </div>
+      <div class="progress-row"><div class="l"><span>Progres</span><span>31 / 84</span></div><div class="bar" role="progressbar" aria-valuenow="37" aria-valuemin="0" aria-valuemax="100" aria-label="Progres keseluruhan"><i id="home-bar" data-w="37"></i></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary block" data-run="continue"><svg class="i"><use href="#i-play"/></svg>Lanjutkan dari soal #32</button>
+      <div class="two">
+        <button class="btn" data-run="all">Mulai dari awal</button>
+        <button class="btn" data-run="wrong">Ulangi yang salah <span class="badge">7</span></button>
+      </div>
+      <button class="btn block" data-run="bm"><svg class="i"><use href="#i-bm"/></svg>Soal bertanda <span class="badge">5</span></button>
+      <button class="switch" role="switch" aria-checked="false" id="shuf"><span><b>Acak urutan soal &amp; opsi</b><br><span class="muted small">Huruf opsi diberi label ulang di layar</span></span><span class="t"></span></button>
+      <button class="btn danger block" id="reset-open"><svg class="i"><use href="#i-trash"/></svg>Reset progres</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. LATIHAN -->
+<section id="practice" class="screen" aria-label="Latihan">
+  <div class="top">
+    <button class="icon-btn" id="p-home" aria-label="Kembali ke beranda"><svg class="i"><use href="#i-home"/></svg></button>
+    <div class="grow"><div class="meta"><span id="p-pos"></span><span id="p-pct"></span></div>
+      <div class="bar" role="progressbar" id="p-pb" aria-valuemin="0" aria-valuemax="84" aria-label="Progres latihan"><i id="p-bar"></i></div></div>
+    <button class="icon-btn" id="grid-open" aria-label="Buka daftar soal"><svg class="i"><use href="#i-grid"/></svg></button>
+  </div>
+  <div class="qwrap" id="qwrap">
+    <span class="qno" id="qno"></span>
+    <p class="stem" id="stem"></p>
+    <button class="exhibit" id="exh" aria-label="Perbesar gambar exhibit" hidden></button>
+    <p class="hint" id="hint"></p>
+    <ul class="opts" id="opts" role="group" aria-labelledby="stem"></ul>
+    <div class="feedback" id="fb" aria-live="polite"><div id="fb-c"></div></div>
+  </div>
+  <div class="nav">
+    <button class="icon-btn" id="prev" aria-label="Soal sebelumnya"><svg class="i"><use href="#i-left"/></svg></button>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button class="icon-btn bm" id="bm" aria-pressed="false" aria-label="Tandai soal"><svg class="i"><use href="#i-bm"/></svg></button>
+      <button class="btn primary" id="act" style="flex:1;max-width:260px">Periksa</button>
+    </div>
+    <button class="icon-btn" id="next" aria-label="Soal berikutnya"><svg class="i"><use href="#i-right"/></svg></button>
+  </div>
+  <p class="keys"><kbd>A</kbd>–<kbd>E</kbd> pilih · <kbd>Enter</kbd> periksa/lanjut · <kbd>←</kbd> <kbd>→</kbd> pindah soal</p>
+</section>
+
+<!-- 5. RINGKASAN -->
+<section id="summary" class="screen" aria-labelledby="s-h">
+  <div class="stagger" style="text-align:center;display:grid;gap:var(--s4)">
+    <h1 id="s-h">Latihan selesai 🎉</h1>
+    <div class="ring"><svg viewBox="0 0 160 160"><circle class="bg" cx="80" cy="80" r="72"/><circle class="fg" id="ring" cx="80" cy="80" r="72" transform="rotate(0)"/></svg>
+      <div class="n"><div><span id="sc">0</span>%<small>skor</small></div></div></div>
+    <div class="stats"><div class="stat"><b style="color:var(--ok)">4</b><span>Benar</span></div><div class="stat"><b style="color:var(--bad)">1</b><span>Salah</span></div><div class="stat"><b>5</b><span>Soal</span></div></div>
+    <div style="text-align:left"><h2 style="margin-bottom:var(--s3)">Perlu diulang</h2>
+      <ul class="list"><li><svg class="i" style="color:var(--bad)"><use href="#i-x"/></svg><span><b>#3</b> · Users report that about half of the requests fail…</span></li></ul></div>
+    <div class="actions"><button class="btn primary block" data-run="wrong"><svg class="i"><use href="#i-redo"/></svg>Ulangi yang salah</button>
+      <button class="btn block" id="s-home"><svg class="i"><use href="#i-home"/></svg>Kembali ke beranda</button></div>
+  </div>
+</section>
+</main>
+
+<!-- 4. NAVIGATOR -->
+<dialog id="gd" aria-labelledby="gd-h">
+  <div class="dh"><h2 id="gd-h">Daftar soal</h2><button class="icon-btn" data-close aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db"><div class="grid" id="grid"></div>
+    <div class="legend"><span><i></i>Belum</span><span><i class="r"></i>Benar</span><span><i class="w"></i>Salah</span><span><i class="b"></i>Ditandai</span></div></div>
+</dialog>
+<dialog id="zd" aria-labelledby="zd-h">
+  <div class="dh"><h2 id="zd-h">Exhibit</h2><button class="icon-btn" data-close aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db"><div class="zoomwrap" id="zbox" tabindex="0" aria-label="Gambar exhibit, bisa digulir"></div></div>
+</dialog>
+<dialog id="rd" aria-labelledby="rd-h">
+  <div class="dh"><h2 id="rd-h">Reset progres?</h2><button class="icon-btn" data-close aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="db"><p class="muted">Semua jawaban dan tanda di browser ini akan dihapus. Tindakan ini tidak bisa dibatalkan.</p>
+    <div class="two"><button class="btn" data-close>Batal</button><button class="btn danger" id="reset-ok" style="background:var(--bad-bg)">Ya, reset</button></div></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* PROTOTYPE — throwaway. Semua soal di bawah buatan sendiri, bukan konten ujian. */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const exhibitSvg=`<svg class="art" viewBox="0 0 480 200" role="img" aria-label="Diagram contoh: klien, penyeimbang beban, dua server; server kedua gagal pemeriksaan kesehatan"><rect width="480" height="200" fill="#10142a"/>
+<g font-family="system-ui" font-size="13" fill="#eef0f8" text-anchor="middle"><rect x="20" y="75" width="90" height="50" rx="10" fill="#20253d" stroke="#8b98ff"/><text x="65" y="105">Klien</text>
+<rect x="190" y="75" width="100" height="50" rx="10" fill="#20253d" stroke="#8b98ff"/><text x="240" y="105">Load balancer</text>
+<rect x="370" y="25" width="90" height="50" rx="10" fill="#14351f" stroke="#4ade80"/><text x="415" y="55">Server 1 ✔</text>
+<rect x="370" y="125" width="90" height="50" rx="10" fill="#3a1820" stroke="#ff8a98"/><text x="415" y="155">Server 2 ✖</text>
+<path d="M110 100h80M290 90l80-40M290 110l80 40" stroke="#a3a9c4" stroke-width="2" fill="none"/>
+<text x="330" y="188" fill="#a3a9c4" font-size="11">health check: gagal (timeout)</text></g></svg>`;
+const Q=[
+{n:1,t:"A team needs to store small, rarely changing configuration values that every service reads at startup. Which storage option fits best?",o:["A relational database cluster","A key-value configuration store","A video streaming platform","A tape archive"],k:[1],ex:"A key-value configuration store gives fast, simple reads for small values and is built for data that rarely changes. A full relational cluster is more than this needs.",et:[1],vote:null},
+{n:2,t:"Which TWO of the following are valid reasons to place a cache in front of a database? (Choose two.)",o:["Reduce read latency for repeated queries","Guarantee that every write is durable","Lower the load on the database","Remove the need for backups"],k:[0,2],ex:"A cache serves repeated reads quickly and absorbs traffic that would otherwise hit the database. It does not make writes durable and never replaces backups.",et:[0,2],vote:null},
+{n:3,t:"Refer to the exhibit. Users report that about half of their requests fail. What is the most likely cause?",o:["The client has no network access","Server 2 fails its health check but still receives traffic","Server 1 is overloaded","The load balancer certificate expired"],k:[1],ex:"Roughly half of the requests land on Server 2, which is shown failing its health check. The balancer should remove it from rotation, so its health-check handling is the likely fault.",et:[1],vote:null,exh:true},
+{n:4,t:"Which HTTP method is defined as idempotent and is normally used to replace a whole resource?",o:["POST","PUT","PATCH","CONNECT"],k:[1],ex:"PUT is idempotent: sending the same request repeatedly leaves the same state. Our key differs from the ExamTopics answer; PATCH applies a partial change and is not required to be idempotent.",et:[2],vote:{L:"B",p:62,L2:"C",p2:31}},
+{n:5,t:"Which THREE of these practices make a deployment easier to roll back? (Choose three.)",o:["Versioned, immutable build artifacts","Editing files directly on production servers","Database changes that are backward compatible","Feature flags for new behaviour","Deleting old releases immediately"],k:[0,2,3],ex:"Immutable artifacts, backward-compatible schema changes and feature flags let you return to the previous state quickly. Hand edits and deleting old releases do the opposite.",et:[0,2,3],vote:null}];
+const L="ABCDE";
+const st={run:0,i:0,sel:new Set(),done:{},bm:new Set([2]),order:[],opts:[],shuffle:false};
+// status 84 kotak (contoh)
+const fake={};for(let n=6;n<=31;n++)fake[n]=[3,9,14,17,21,22,27].includes(n)?'wrong':'right';
+[4,12,19,28,31].forEach(n=>st.bm.add(n));
+function show(id,dir){$$('.screen').forEach(s=>s.classList.remove('on'));const s=$('#'+id);void s.offsetWidth;s.classList.add('on');scrollTo(0,0);
+  if(id==='home'){counts();setTimeout(()=>$('#home-bar').style.width=$('#home-bar').dataset.w+'%',50)}}
+function counts(){$$('[data-count]').forEach(e=>{const to=+e.dataset.count;if(reduce){e.textContent=to;return}let v=0;const t=setInterval(()=>{v++;e.textContent=v;if(v>=to)clearInterval(t)},700/to)})}
+// kunci
+$('#uf').onsubmit=e=>{e.preventDefault();const i=$('#pw');
+  if(i.value.trim()==='demo'){i.value='';show('home')}
+  else{i.setAttribute('aria-invalid','true');$('#pw-err').innerHTML=ico('alert')+'Kata sandi salah. Coba lagi.';const f=$('#uf');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');i.select()}};
+$('#pw').oninput=()=>{$('#pw').removeAttribute('aria-invalid');$('#pw-err').textContent=''};
+// beranda
+$('#shuf').onclick=e=>{const b=e.currentTarget;st.shuffle=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',st.shuffle)};
+$$('[data-run]').forEach(b=>b.onclick=()=>{const m=b.dataset.run;
+  st.order=m==='wrong'?[3]:m==='bm'?[2,4]:[1,2,3,4,5];st.done={};st.i=0;
+  if(st.shuffle)st.order.sort(()=>Math.random()-.5);if(m==='wrong'||m==='bm')st.label=m;else st.label='';
+  load();show('practice')});
+$('#reset-open').onclick=()=>$('#rd').showModal();
+$('#reset-ok').onclick=()=>{$('#rd').close();toast('Progres direset')};
+$('#s-home').onclick=()=>show('home');$('#p-home').onclick=()=>show('home');
+// dialog: ✕, Esc (bawaan <dialog>) dan klik latar
+$$('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close()});$$('[data-close]').forEach(()=>{});d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>d.close())});
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+// latihan
+const cur=()=>Q[st.order[st.i]-1];
+function load(dir){const q=cur();st.sel=new Set();
+  const idx=q.o.map((_,j)=>j);if(st.shuffle)idx.sort(()=>Math.random()-.5);st.opts=idx;
+  const w=$('#qwrap');w.classList.remove('next','prev');void w.offsetWidth;if(dir)w.classList.add(dir);
+  $('#qno').textContent='Soal #'+q.n;$('#stem').textContent=q.t;
+  const e=$('#exh');e.hidden=!q.exh;if(q.exh)e.innerHTML=exhibitSvg+`<span class="z">${ico('zoom')}Ketuk untuk memperbesar</span>`;
+  const need=q.k.length;$('#hint').innerHTML=need>1?`${ico('alert')}Pilih tepat ${need} jawaban`:'';$('#hint').style.display=need>1?'flex':'none';
+  $('#opts').className='opts';$('#opts').innerHTML=idx.map((j,p)=>`<li><button class="opt" role="${need>1?'checkbox':'radio'}" aria-checked="false" data-j="${j}"><span class="k">${L[p]}</span><span class="x">${q.o[j]}</span><span class="m"></span></button></li>`).join('');
+  $$('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.j));
+  $('#fb').classList.remove('show');$('#fb-c').innerHTML='';
+  const d=st.done[q.n];if(d){st.sel=new Set(d);grade(true)}
+  sync()}
+function sync(){const q=cur(),need=q.k.length,done=st.done[q.n]!==undefined;
+  $$('.opt').forEach(b=>b.setAttribute('aria-checked',st.sel.has(+b.dataset.j)));
+  const a=$('#act');a.textContent=done?(st.i===st.order.length-1?'Selesai':'Berikutnya'):'Periksa';a.disabled=!done&&st.sel.size!==need;
+  $('#prev').disabled=st.i===0;$('#next').disabled=!(done&&st.i<st.order.length-1);
+  $('#bm').setAttribute('aria-pressed',st.bm.has(q.n));$('#bm').setAttribute('aria-label',st.bm.has(q.n)?'Hapus tanda soal':'Tandai soal');
+  const total=84,pos=31+Object.keys(st.done).length;$('#p-pos').textContent=`Soal ${st.i+1} dari ${st.order.length}`;
+  const pct=Math.round((st.i+(done?1:0))/st.order.length*100);$('#p-pct').textContent=pct+'%';$('#p-bar').style.width=pct+'%';$('#p-pb').setAttribute('aria-valuenow',pct);$('#p-pb').setAttribute('aria-valuemax',100)}
+function pick(j){const q=cur();if(st.done[q.n]!==undefined)return;
+  if(q.k.length===1)st.sel=new Set([j]);else if(st.sel.has(j))st.sel.delete(j);else if(st.sel.size<q.k.length)st.sel.add(j);
+  sync()}
+function grade(quiet){const q=cur(),ks=new Set(q.k),ok=[...st.sel].every(x=>ks.has(x))&&st.sel.size===ks.size;st.done[q.n]=[...st.sel];st.ok=st.ok||{};st.ok[q.n]=ok;
+  $('#opts').classList.add('locked');
+  $$('.opt').forEach(b=>{const j=+b.dataset.j,s=st.sel.has(j),k=ks.has(j);
+    b.setAttribute('aria-checked',s);b.disabled=false;b.setAttribute('aria-disabled','true');
+    if(k&&s){b.classList.add('right');b.querySelector('.m').innerHTML=ico('check');b.querySelector('.x').insertAdjacentHTML('beforeend','<span class="sr" hidden> (benar)</span>')}
+    else if(s){b.classList.add('wrong');b.querySelector('.m').innerHTML=ico('x')}
+    else if(k){b.classList.add('missed');b.querySelector('.m').innerHTML=ico('check')}});
+  const lab=a=>[...a].map(j=>L[st.opts.indexOf(j)]).sort().join(', ');
+  const diff=q.et.join()!==q.k.join();
+  $('#fb-c').innerHTML=`<div class="fb-in"><div class="verdict ${ok?'ok':'bad'}">${ico(ok?'check':'x')}${ok?'Benar!':'Kurang tepat'}</div>
+  <p class="ex"><b>Penjelasan.</b> ${q.ex}</p>
+  <div class="cmp"><div class="row"><span>Kunci jawaban kami</span><b>${lab(q.k)}</b></div>
+  <div class="row"><span>Jawaban ExamTopics</span><b>${lab(q.et)}</b></div>
+  ${q.vote?`<div class="row"><span>Vote komunitas</span><b>${q.vote.L} ${q.vote.p}% · ${q.vote.L2} ${q.vote.p2}%</b></div><div class="vote" aria-hidden="true"><i style="width:${q.vote.p}%"></i><i style="width:${q.vote.p2}%"></i></div>`:''}
+  ${diff?`<div class="diff">${ico('alert')}Berbeda dari ExamTopics — lihat penjelasan</div>`:''}</div></div>`;
+  requestAnimationFrame(()=>$('#fb').classList.add('show'));
+  if(!quiet){setTimeout(()=>$('#fb').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'}),150)}
+  sync()}
+function go(d){if(d>0&&st.i===st.order.length-1){finish();return}st.i=Math.max(0,Math.min(st.order.length-1,st.i+d));load(d>0?'next':'prev')}
+function finish(){show('summary');const ok=Object.values(st.ok||{}).filter(Boolean).length,n=Object.keys(st.done).length||1,p=Math.round(ok/n*100);
+  const r=$('#ring');r.style.strokeDashoffset=452;setTimeout(()=>r.style.strokeDashoffset=452*(1-p/100),150);
+  const sc=$('#sc');if(reduce){sc.textContent=p}else{let v=0;const t=setInterval(()=>{v=Math.min(p,v+3);sc.textContent=v;if(v>=p)clearInterval(t)},25)}}
+$('#act').onclick=()=>{const q=cur();st.done[q.n]===undefined?grade():go(1)};
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+$('#bm').onclick=()=>{const n=cur().n;st.bm.has(n)?st.bm.delete(n):st.bm.add(n);sync()};
+$('#exh').onclick=()=>{$('#zbox').innerHTML=exhibitSvg;$('#zd').showModal()};
+$('#grid-open').onclick=()=>{const g=$('#grid');g.innerHTML='';
+  for(let n=1;n<=84;n++){const b=document.createElement('button');const s=st.ok&&st.ok[n]!==undefined?(st.ok[n]?'right':'wrong'):fake[n]||'';
+    b.className='cell '+s+(st.bm.has(n)?' bm':'')+(n===cur().n?' cur':'');b.textContent=n;
+    b.setAttribute('aria-label',`Soal ${n}${s==='right'?', benar':s==='wrong'?', salah':''}${st.bm.has(n)?', ditandai':''}`);
+    b.onclick=()=>{if(n>5){toast('Mockup hanya berisi 5 soal contoh');return}$('#gd').close();const k=st.order.indexOf(n);if(k>=0){st.i=k;load('next')}else toast('Soal ini tidak ada di sesi ini')};
+    g.append(b)}
+  $('#gd').showModal()};
+addEventListener('keydown',e=>{if(!$('#practice').classList.contains('on')||document.querySelector('dialog[open]')||e.target.matches('input'))return;
+  const q=cur();const p=L.indexOf(e.key.toUpperCase());
+  if(e.key.length===1&&p>=0&&p<q.o.length){pick(st.opts[p]);return}
+  if(e.key==='Enter'){e.preventDefault();$('#act').disabled||$('#act').click()}
+  if(e.key==='ArrowLeft'&&!$('#prev').disabled)go(-1);if(e.key==='ArrowRight'&&!$('#next').disabled)go(1)});
+// ?screen=… untuk screenshot & tinjau cepat
+const sp=new URLSearchParams(location.search).get('screen');
+if(sp){show(sp==='unlock-error'?'unlock':sp==='grid'||sp==='zoom'||sp==='feedback'||sp==='wrong'||sp==='diff'?'practice':sp==='reset'?'home':sp);
+  if(sp==='unlock-error'){$('#pw').value='x';$('#uf').requestSubmit()}
+  if(['feedback','wrong','diff','grid','zoom'].includes(sp)){st.order=[1,2,3,4,5];st.done={};
+    const start={feedback:0,wrong:2,diff:3,grid:2,zoom:2}[sp];st.i=start;load();
+    if(sp==='feedback'){st.sel=new Set([1]);grade(true)}
+    if(sp==='wrong'){st.sel=new Set([0]);grade(true)}
+    if(sp==='diff'){st.sel=new Set([2]);grade(true)}
+    if(sp==='grid'){$('#grid-open').click()}if(sp==='zoom'){$('#exh').click()}}
+  if(sp==='home'){counts()}
+  if(sp==='reset'){$('#rd').showModal()}
+  if(sp==='summary'){st.done={1:[1],2:[0,2],3:[1],4:[1],5:[0,2,3]};st.ok={1:true,2:true,3:false,4:true,5:true};finish()}}
+</script>
+</body>
+</html>

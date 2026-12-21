@@ -198,9 +198,10 @@ dialog[open]{animation:in var(--t-base) var(--ease)}
       <label for="pw">Kata sandi</label>
       <input id="pw" type="password" aria-describedby="pw-err" placeholder="Masukkan kata sandi">
       <div class="err" id="pw-err" role="alert" aria-live="assertive"></div>
-      <button class="btn ghost" type="button" id="reload" hidden>Muat ulang halaman</button>
+      
     </div>
     <button class="btn primary block" type="submit" id="ubtn"><svg class="i"><use href="#i-lock"/></svg><span id="ubtn-t">Buka kunci</span></button>
+    <button class="btn primary block" type="button" id="reload" hidden><svg class="i"><use href="#i-redo"/></svg>Muat ulang halaman</button>
     <p class="muted small">Soal terenkripsi dan hanya dibuka di browser ini. (Mockup: ketik <kbd>demo</kbd>)</p>
   </form>
 </section>
@@ -330,15 +331,15 @@ function setHome(first){const h=$('#home');h.classList.toggle('first',first);
 // kunci: sibuk, gagal muat, sandi salah
 function unlockBusy(on){const b=$('#ubtn');b.disabled=on;b.classList.toggle('busy',on);b.querySelector('use').setAttribute('href',on?'#i-redo':'#i-lock');$('#ubtn-t').textContent=on?'Membuka…':'Buka kunci';$('#pw').disabled=on;b.setAttribute('aria-busy',on)}
 function unlockErr(msg,kind){const e=$('#pw-err');e.replaceChildren();if(msg){e.insertAdjacentHTML('afterbegin',ico('alert'));e.append(el('span',null,msg))}
-  $('#reload').hidden=kind!=='fail';if(kind==='pw'){$('#pw').setAttribute('aria-invalid','true');const f=$('#uf');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}}
+  const f0=kind==='fail';$('#reload').hidden=!f0;$('#ubtn').hidden=f0;$('#pw').disabled=f0;if(f0)$('#reload').focus();if(kind==='pw'){$('#pw').setAttribute('aria-invalid','true');const f=$('#uf');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}}
 $('#uf').onsubmit=e=>{e.preventDefault();const i=$('#pw');if($('#ubtn').disabled)return;
   unlockErr('');unlockBusy(true);                         // PBKDF2 ≥ 1 dtk di HP
   setTimeout(()=>{unlockBusy(false);
     if(window.__fail)return unlockErr('Data soal gagal dimuat. Muat ulang halaman.','fail');
     if(i.value.trim()==='demo'){i.value='';setHome(false);show('home')}
     else{unlockErr('Kata sandi salah. Coba lagi.','pw');i.focus();i.select()}},reduce?0:900)};
-$('#pw').oninput=()=>{$('#pw').removeAttribute('aria-invalid');if(!$('#reload').hidden)return;$('#pw-err').replaceChildren()};
-$('#reload').onclick=()=>{window.__fail=false;unlockErr('');toast('(Mockup) halaman dimuat ulang')};
+$('#pw').oninput=()=>{$('#pw').removeAttribute('aria-invalid');$('#pw-err').replaceChildren()};
+$('#reload').onclick=()=>{window.__fail=false;unlockErr('');toast('(Mockup) halaman dimuat ulang')};  // asli: location.reload()
 // beranda
 $('#shuf').onclick=e=>{const b=e.currentTarget;st.shuffle=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',st.shuffle)};
 $$('[data-run]').forEach(b=>b.onclick=()=>{const m=b.dataset.run;

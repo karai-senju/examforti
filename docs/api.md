@@ -220,7 +220,7 @@ Rules:
 - Re-answering a question within a run is allowed: the latest selection wins, in both `run.selected` and `progress.answers`.
 - A question leaves the wrong set as soon as its latest answer is right, and enters it when its latest answer is wrong.
 - Functions never mutate their input; they return new objects. The UI saves with `saveProgress` after each change.
-- `summarise` grades `run.selected` with `isCorrect`; `answered` counts questions with a selection. `percent` = `round(100 * right / answered)`, `0` when nothing answered.
+- `summarise` grades `run.selected` with `isCorrect`; `total` = `order.length`, `answered` counts questions with a selection, `wrong` = `answered - right`. `percent` = `round(100 * right / total)` (skipped questions count as not right, so skipping can't raise the score), `0` when `total` is 0.
 
 ## 5. UI
 

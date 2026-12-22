@@ -1,0 +1,56 @@
+{
+  "exam": "FIXTURE-0.0",
+  "questions": [
+    {
+      "number": 1,
+      "stem": "Made-up fixture question, not exam content.\nWhich colour does the imaginary Zorbo gateway use for its status light when it is healthy?",
+      "exhibits": [],
+      "options": [
+        { "letter": "A", "text": "Purple" },
+        { "letter": "B", "text": "Green" },
+        { "letter": "C", "text": "Orange" },
+        { "letter": "D", "text": "Silver" }
+      ],
+      "pick": 1,
+      "answer": ["B"],
+      "examtopics": ["B"],
+      "votes": [{ "answer": ["B"], "percent": 100 }],
+      "explanation": "Fixture only. The imaginary Zorbo gateway shows green when healthy."
+    },
+    {
+      "number": 2,
+      "stem": "Made-up fixture question, not exam content.\nRefer to the exhibit. Which two patterns appear in the checkerboard? (Choose two.)",
+      "exhibits": ["q002-1.png"],
+      "options": [
+        { "letter": "A", "text": "Dark squares" },
+        { "letter": "B", "text": "Circles" },
+        { "letter": "C", "text": "Light squares" },
+        { "letter": "D", "text": "Triangles" },
+        { "letter": "E", "text": "Stars" }
+      ],
+      "pick": 2,
+      "answer": ["A", "C"],
+      "examtopics": ["A", "B"],
+      "votes": [
+        { "answer": ["A", "C"], "percent": 70 },
+        { "answer": ["A", "B"], "percent": 30 }
+      ],
+      "explanation": "Fixture only. The exhibit has dark and light squares and nothing else. Our key follows the community vote (dark and light squares), not the ExamTopics answer (dark squares and circles)."
+    },
+    {
+      "number": 3,
+      "stem": "Made-up fixture question, not exam content.\nHow many legs does the fictional Quibble have?",
+      "exhibits": [],
+      "options": [
+        { "letter": "A", "text": "Three" },
+        { "letter": "B", "text": "Five" },
+        { "letter": "C", "text": "Seven" }
+      ],
+      "pick": 1,
+      "answer": ["C"],
+      "examtopics": ["A"],
+      "votes": null,
+      "explanation": "Fixture only. The fictional Quibble has seven legs; the ExamTopics answer of three is wrong here and the video shows no community vote."
+    }
+  ]
+}

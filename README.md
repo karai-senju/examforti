@@ -14,6 +14,22 @@ npm run typecheck
 npm run build      # hasil di dist/
 ```
 
+## Data soal dan bundle
+
+```sh
+npm run validate                 # cek private/ (wajib 84 soal)
+npm run validate -- fixtures     # cek folder lain, tanpa syarat jumlah
+
+# private/ -> public/bundle.bin; kata sandi hanya dari environment
+EXAMFORTI_PASSWORD='…' npm run encrypt
+```
+
+Selama bundle asli belum ada, `public/bundle.bin` berisi fixture (soal rekaan, kata sandi `latihan`):
+
+```sh
+EXAMFORTI_PASSWORD=latihan npm run encrypt -- fixtures public/bundle.bin
+```
+
 ## Dokumen
 
 - [Spesifikasi](https://github.com/karai-senju/examforti/issues/1)

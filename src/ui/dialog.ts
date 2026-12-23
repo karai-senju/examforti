@@ -19,7 +19,10 @@ export function openDialog(title: string, ...body: Node[]): HTMLDialogElement {
     h('div', { class: 'db' }, ...body),
   );
   // The dialog has no padding, so a click whose target is the dialog itself is on the backdrop.
-  dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+  // Both ends of the click must be there: a drag that starts inside and ends outside doesn't close.
+  let downOnBackdrop = false;
+  dialog.addEventListener('pointerdown', (e) => (downOnBackdrop = e.target === dialog));
+  dialog.addEventListener('click', (e) => downOnBackdrop && e.target === dialog && dialog.close());
   dialog.addEventListener('close', () => {
     dialog.remove();
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus();

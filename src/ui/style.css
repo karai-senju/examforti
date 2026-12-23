@@ -58,7 +58,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .logo svg.i{width:30px;height:30px}
 
 /* unlock */
-.unlock{width:100%;max-width:400px;display:grid;gap:var(--s4);text-align:center;justify-items:center}
+.unlock{width:100%;max-width:400px;margin-inline:auto;display:grid;gap:var(--s4);text-align:center;justify-items:center}
 .field{width:100%;text-align:left;display:grid;gap:var(--s2)}
 .field label{font-size:14px;font-weight:600}
 .field input{min-height:48px;padding:0 var(--s4);border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);width:100%}

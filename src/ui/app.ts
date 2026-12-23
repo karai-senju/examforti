@@ -1,6 +1,6 @@
 // State shared by the screens after unlock. The decrypted data lives only here, in memory.
 import type { BundleData, Progress } from '../data/types.ts';
-import { dropStaleRun, loadProgress, resetProgress, saveProgress } from '../progress/store.ts';
+import { dropStaleRun, emptyProgress, loadProgress, resetProgress, saveProgress } from '../progress/store.ts';
 import { toast } from './dom.ts';
 
 export interface App {
@@ -27,7 +27,7 @@ export function reset(app: App): void {
     app.progress = resetProgress();
     toast('Progres direset');
   } catch {
-    app.progress = { v: 1, answers: {}, bookmarks: [], run: null };
+    app.progress = emptyProgress();
     toast(NOT_SAVED);
   }
 }

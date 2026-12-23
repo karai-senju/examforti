@@ -101,6 +101,8 @@ export function showHome(app: App): void {
               dialog.close();
               reset(app);
               showHome(app);
+              // The opener was re-rendered away: focus its replacement.
+              document.querySelector<HTMLElement>('[data-reset]')?.focus();
             },
           },
           'Ya, reset',
@@ -150,7 +152,7 @@ export function showHome(app: App): void {
           resume ? h('div', { class: 'two' }, h('button', { class: 'btn', type: 'button', onclick: () => start('all') }, 'Mulai dari awal'), wrong) : wrong,
           counted('bookmarks', stats.bookmarked, icon('bm'), 'Soal bertanda'),
           shuffle,
-          h('button', { class: 'btn danger block', type: 'button', onclick: askReset }, icon('trash'), 'Reset progres'),
+          h('button', { class: 'btn danger block', type: 'button', 'data-reset': true, onclick: askReset }, icon('trash'), 'Reset progres'),
         ),
       ),
     ),

@@ -31,8 +31,30 @@ jobs:
         with:
           path: dist
 
+  e2e:
+    needs: build # after the guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run e2e
+      # Screenshots and the HTML report; fixtures only, so safe to publish.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: e2e
+          path: |
+            tests/e2e/results
+            tests/e2e/report
+
   deploy:
-    needs: build
+    needs: [build, e2e]
     # Free Pages needs a public repo; skipped until the owner flips it.
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
     runs-on: ubuntu-latest

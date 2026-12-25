@@ -96,13 +96,19 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @keyframes inL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 h1.qno{display:inline-flex;font-size:13px;line-height:1.5;letter-spacing:0;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:4px 12px;border-radius:99px}
 .stem{font-size:18px;line-height:1.55;margin:var(--s3) 0 var(--s4);font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+.exhibit{display:block;width:100%;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:var(--s2);margin-bottom:var(--s4);cursor:zoom-in;transition:border-color var(--t-fast)}
+.exhibit:hover{border-color:var(--accent)}.exhibit img{display:block;width:100%;height:auto;border-radius:var(--r-sm)}
+.exhibit .z{padding:var(--s2) var(--s2) var(--s1);font-size:13px;display:flex;gap:6px;align-items:center;justify-content:center;color:var(--muted)}
+.zoomwrap{overflow:auto;max-height:70dvh;padding:var(--s2)}
+/* natural size, but never smaller than twice the dialog or 640px: readable on a phone */
+.zoomwrap img{display:block;min-width:max(200%,640px)}
 .hint{font-size:14px;color:var(--muted);margin-bottom:var(--s3);display:flex;gap:var(--s2);align-items:center}
 .opts{display:grid;gap:var(--s3);border:0;padding:0;min-width:0}
 .opt{display:flex;gap:var(--s3);align-items:flex-start;min-height:56px;padding:var(--s3) var(--s4);border-radius:var(--r-md);border:1.5px solid var(--border);background:var(--surface);cursor:pointer;position:relative;
   transition:border-color var(--t-fast),background var(--t-fast),transform var(--t-fast) var(--ease);animation:in var(--t-base) var(--ease) backwards}
 .opts .opt:nth-of-type(2){animation-delay:50ms}.opts .opt:nth-of-type(3){animation-delay:100ms}.opts .opt:nth-of-type(4){animation-delay:150ms}.opts .opt:nth-of-type(5){animation-delay:200ms}.opts .opt:nth-of-type(6){animation-delay:250ms}
 .opt:hover{border-color:var(--accent);transform:translateX(3px)}
-.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;scroll-margin-block:48px}
 .opt:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 .opt .k{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--surface-2);transition:background var(--t-fast),color var(--t-fast)}
 .opt .x{flex:1;min-width:0;padding-top:3px;overflow-wrap:anywhere}
@@ -127,7 +133,11 @@ h1.qno{display:inline-flex;font-size:13px;line-height:1.5;letter-spacing:0;font-
 .cmp .row{display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
 .cmp .diff{color:var(--warn);font-weight:600;display:flex;gap:var(--s2);align-items:flex-start}.cmp .diff svg{margin-top:2px}
 .vote{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px;margin-top:var(--s1)}.vote i{display:block;background:var(--accent)}.vote i+i{background:var(--warn)}
-.nav{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s3);margin-top:var(--s5);align-items:center}
+/* sticky: Berikutnya stays on screen under a long feedback card; the scroll padding keeps that card clear of the bar */
+.nav{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s3);margin-top:var(--s3);padding-block:var(--s3);align-items:center;position:sticky;bottom:0;z-index:2;background:var(--bg)}
+html:has(.nav){scroll-padding-bottom:84px}
+.keys{margin-top:var(--s3);font-size:13px;color:var(--muted);display:none}
+kbd{font:600 12px var(--mono);padding:2px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2)}
 .nav>div{display:flex;align-items:center;gap:var(--s3);justify-content:center;min-width:0}
 .nav .btn{flex:1;max-width:260px}
 .bm[aria-pressed=true]{color:var(--warn);border-color:var(--warn);background:rgba(251,191,36,.12)}
@@ -145,5 +155,5 @@ dialog[open]{animation:in var(--t-base) var(--ease)}
 
 @media (max-width:480px){.two{grid-template-columns:1fr}}
 @media (max-width:360px){.nav,.nav>div{gap:var(--s2)}.nav .btn{padding:0 var(--s2)}}
-@media (min-width:900px){.app{padding-top:var(--s6)}h1{font-size:32px}h1.qno{font-size:13px}.stem{font-size:19px}}
+@media (min-width:900px){.app{padding-top:var(--s6)}.keys{display:block}h1{font-size:32px}h1.qno{font-size:13px}.stem{font-size:19px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

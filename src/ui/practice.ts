@@ -3,6 +3,7 @@ import type { Letter, Question } from '../data/types.ts';
 import { answer, isCorrect, move, shownOptions, toLabels, toggleBookmark } from '../engine/practice.ts';
 import { save, type App } from './app.ts';
 import { h, icon, reducedMotion, toast } from './dom.ts';
+import { openDialog } from './dialog.ts';
 import { showHome } from './home.ts';
 import { showScreen } from './screen.ts';
 import { showSummary } from './summary.ts';
@@ -25,6 +26,20 @@ export function disagreement(q: Question): string | null {
   const top = q.votes?.[0];
   const names = [!isCorrect(q, q.examtopics) && 'ExamTopics', top && !isCorrect(q, top.answer) && 'vote komunitas'];
   return names.filter(Boolean).join(' dan ') || null;
+}
+
+/** What a key does on the practice screen: an option's shown position (A = 0), a button, or nothing. */
+export function shortcut(
+  e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>,
+  focus: 'page' | 'option' | 'control',
+): number | 'act' | 'prev' | 'next' | null {
+  if (focus === 'control' || e.ctrlKey || e.metaKey || e.altKey) return null;
+  if (e.key === 'Enter') return 'act';
+  // On a radio or checkbox the arrows stay native.
+  if (e.key === 'ArrowLeft') return focus === 'page' ? 'prev' : null;
+  if (e.key === 'ArrowRight') return focus === 'page' ? 'next' : null;
+  const at = 'abcdef'.indexOf(e.key.toLowerCase());
+  return e.key.length === 1 && at >= 0 ? at : null;
 }
 
 const MARKS = {
@@ -51,12 +66,13 @@ export function showPractice(app: App): void {
   const bar = h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': 'Progres latihan' }, fill);
   const number = h('h1', { class: 'qno', tabindex: '-1', 'data-focus': true });
   const stem = h('p', { class: 'stem', id: 'stem' });
+  const exhibits = h('div');
   const hint = h('p', { class: 'hint' });
   const options = h('fieldset', { 'aria-labelledby': 'stem' });
   // Stays in the page between questions, so what is put into it gets announced.
   const feedback = h('div', { 'aria-live': 'polite' });
   const panel = h('div', { class: 'feedback' }, feedback);
-  const wrap = h('div', {}, number, stem, hint, options, panel);
+  const wrap = h('div', {}, number, stem, exhibits, hint, options, panel);
 
   const iconButton = (label: string, name: Parameters<typeof icon>[0], onclick: () => void) =>
     h('button', { class: 'icon-btn', type: 'button', 'aria-label': label, onclick }, icon(name));
@@ -144,13 +160,30 @@ export function showPractice(app: App): void {
     reveal = setTimeout(() => panel.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' }), 420);
   }
 
+  function exhibit(name: string, at: number): HTMLElement {
+    const title = `Exhibit ${at + 1}`;
+    const image = () => h('img', { src: app.data.exhibits[name], alt: title });
+    const zoom = (e: Event) => {
+      (e.currentTarget as HTMLElement).focus(); // Safari doesn't focus a clicked button; the dialog returns focus here
+      openDialog(title, h('div', { class: 'zoomwrap', tabindex: '0', role: 'group', 'aria-label': 'Gambar exhibit, bisa digulir' }, image()));
+    };
+    return h(
+      'button',
+      { class: 'exhibit', type: 'button', 'aria-label': `Perbesar ${title}`, onclick: zoom,
+        // Held Enter on the dialog's ✕ lands back here: don't reopen.
+        onkeydown: (e: KeyboardEvent) => e.repeat && e.preventDefault() },
+      image(),
+      h('span', { class: 'z' }, icon('zoom'), 'Ketuk untuk memperbesar'),
+    );
+  }
+
   function render(direction?: 'next' | 'prev'): void {
     clearTimeout(reveal);
     const q = current();
     selected = [];
     number.textContent = `Soal #${q.number}`;
     stem.textContent = q.stem;
-    // #12: exhibits go between the stem and the hint.
+    exhibits.replaceChildren(...q.exhibits.map(exhibit));
     hint.hidden = q.pick === 1;
     hint.replaceChildren(icon('alert'), h('span', {}, `Pilih tepat ${q.pick} jawaban`));
     options.className = 'opts';
@@ -197,22 +230,43 @@ export function showPractice(app: App): void {
     if (!focused || focused === document.body || focused.matches(':disabled')) number.focus({ preventScroll: true });
   }
 
-  showScreen(
+  // screen.ts has no leave hook: the listener drops itself once this screen is gone.
+  function onKey(e: KeyboardEvent): void {
+    if (!section.isConnected) return document.removeEventListener('keydown', onKey);
+    if (document.querySelector('dialog[open]')) return;
+    const target = e.target as Element;
+    // tabindex="-1" (the focused "Soal #N") is not a control.
+    const focus = options.contains(target) ? 'option' : target.closest('button,a,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])') ? 'control' : 'page';
+    const action = shortcut(e, focus);
+    if (action === null) return;
+    e.preventDefault();
+    if (e.repeat) return; // a held Enter must not run past the feedback
+    if (typeof action === 'number') options.querySelectorAll('input')[action]?.click();
+    else ({ act, prev, next })[action].click(); // a disabled button ignores it
+  }
+
+  const section = h(
+    'section',
+    { 'aria-label': 'Latihan' },
     h(
-      'section',
-      { 'aria-label': 'Latihan' },
-      h(
-        'div',
-        { class: 'top' },
-        iconButton('Kembali ke beranda', 'home', () => showHome(app)),
-        h('div', { class: 'grow' }, h('div', { class: 'meta' }, position, percent), bar),
-        // #13: the question grid dialog.
-        iconButton('Buka daftar soal', 'grid', () => toast('Daftar soal belum tersedia.')),
-      ),
-      wrap,
-      h('div', { class: 'nav' }, prev, h('div', {}, bookmark, act), next),
+      'div',
+      { class: 'top' },
+      iconButton('Kembali ke beranda', 'home', () => showHome(app)),
+      h('div', { class: 'grow' }, h('div', { class: 'meta' }, position, percent), bar),
+      // #13: the question grid dialog.
+      iconButton('Buka daftar soal', 'grid', () => toast('Daftar soal belum tersedia.')),
+    ),
+    wrap,
+    h('div', { class: 'nav' }, prev, h('div', {}, bookmark, act), next),
+    h(
+      'p',
+      { class: 'keys' },
+      h('kbd', {}, 'A'), '–', h('kbd', {}, 'F'), ' pilih · ', h('kbd', {}, 'Enter'), ' periksa/lanjut · ',
+      h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' pindah soal (boleh dilewati)',
     ),
   );
+  showScreen(section);
+  document.addEventListener('keydown', onKey);
   render();
   number.focus({ preventScroll: true }); // showScreen ran before the number had text
 }

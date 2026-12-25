@@ -26,6 +26,11 @@ const ICONS = {
   bm: 'M6 4h12v17l-6-4-6 4z',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   x: 'M6 6l12 12M18 6L6 18',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  left: 'M15 5l-7 7 7 7',
+  right: 'M9 5l7 7-7 7',
+  home: 'M4 11l8-7 8 7v9H5z',
+  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
 };
 
 export function icon(name: keyof typeof ICONS): SVGSVGElement {

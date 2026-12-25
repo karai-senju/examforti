@@ -68,7 +68,9 @@ export function showPractice(app: App): void {
   });
   bookmark.classList.add('bm');
   // detail > 1: the second click of a double click must not move on from the answer just checked.
-  const act = h('button', { class: 'btn primary', type: 'button', onclick: (e: MouseEvent) => e.detail > 1 || (checked() ? go(1) : check()) });
+  const act = h('button', { class: 'btn primary', type: 'button', onclick: (e: MouseEvent) => e.detail > 1 || (checked() ? go(1) : check()),
+    // A held Enter repeats the click: don't run past the feedback.
+    onkeydown: (e: KeyboardEvent) => e.repeat && e.preventDefault() });
   let reveal: ReturnType<typeof setTimeout> | undefined;
 
   const checked = (): Letter[] | undefined => app.progress.run!.selected[current().number];

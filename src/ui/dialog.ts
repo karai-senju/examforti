@@ -23,6 +23,8 @@ export function openDialog(title: string, ...body: Node[]): HTMLDialogElement {
   let downOnBackdrop = false;
   dialog.addEventListener('pointerdown', (e) => (downOnBackdrop = e.target === dialog));
   dialog.addEventListener('click', (e) => downOnBackdrop && e.target === dialog && dialog.close());
+  // The Enter that opened the dialog, still held, must not press its ✕.
+  dialog.addEventListener('keydown', (e) => e.repeat && e.key === 'Enter' && e.preventDefault());
   dialog.addEventListener('close', () => {
     dialog.remove();
     if (opener instanceof HTMLElement && opener.isConnected) opener.focus();

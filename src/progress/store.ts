@@ -3,7 +3,7 @@ import type { Progress, Question, Run } from '../data/types.ts';
 
 const KEY = 'examforti:v1';
 
-const emptyProgress = (): Progress => ({ v: 1, answers: {}, bookmarks: [], run: null });
+export const emptyProgress = (): Progress => ({ v: 1, answers: {}, bookmarks: [], run: null });
 
 type Check = (x: unknown) => boolean;
 

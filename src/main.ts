@@ -1,3 +1,7 @@
-// Skeleton entry. The UI tickets replace this with the unlock screen (docs/api.md, "UI").
-const app = document.querySelector<HTMLElement>('#app')!;
-app.textContent = 'Latihan NSE4_FGT_AD-7.6: kerangka siap.';
+// Boots the UI: fetch bundle → unlock screen → home.
+import { startApp } from './ui/app.ts';
+import { showHome } from './ui/home.ts';
+import { fetchBundle, showUnlock } from './ui/unlock.ts';
+import './ui/style.css';
+
+showUnlock(fetchBundle(), (data) => showHome(startApp(data)));

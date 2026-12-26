@@ -130,7 +130,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .cmp .diff{color:var(--warn);font-weight:600;display:flex;gap:var(--s2);align-items:flex-start}.cmp .diff svg{margin-top:2px}
 .vote{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px;margin-top:var(--s1)}.vote i{display:block;background:var(--accent)}.vote i+i{background:var(--warn)}
 .first .only-ret,.only-first{display:none}.first .only-first{display:inline-flex}
-.nav{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s3);margin-top:var(--s5);align-items:center}
+.nav{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s3);margin-top:var(--s3);padding-block:var(--s3);align-items:center;position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:1px solid var(--border)}
+html:has(#practice.on){scroll-padding-bottom:84px}
 .bm[aria-pressed=true]{color:var(--warn);border-color:var(--warn);background:rgba(251,191,36,.12)}
 .bm[aria-pressed=true] svg{fill:currentColor;animation:pop var(--t-base) var(--ease)}
 .keys{margin-top:var(--s5);font-size:13px;color:var(--muted);display:none}
@@ -165,8 +166,8 @@ dialog[open]{animation:in var(--t-base) var(--ease)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .demo{display:block;width:max-content;max-width:90%;margin:0 auto var(--s4);text-align:center;opacity:.8;font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:2px 10px;border-radius:99px;z-index:5}
 @media (max-width:480px){.two{grid-template-columns:1fr}}
-@media (min-width:900px){.app{padding-top:var(--s6)}.keys{display:block}h1{font-size:32px}.stem{font-size:19px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media (min-width:900px){.app{padding-top:var(--s6)}.keys{display:block}h1{font-size:32px}.stem{font-size:19px}dialog:has(.zoomwrap){max-width:min(96vw,1200px)}.zoomwrap svg{width:100%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -351,7 +352,7 @@ $('#reset-ok').onclick=()=>{$('#rd').close();setHome(true);toast('Progres direse
 $('#s-home').onclick=()=>show('home');$('#p-home').onclick=()=>show('home');
 // dialog: ✕, Esc (bawaan <dialog>) dan klik latar; fokus kembali ke pemicu otomatis
 $$('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d)d.close()});d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>d.close())});
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+function toast(m){const t=$('#toast');t.textContent=m;const nav=$('#practice.on .nav');t.style.bottom=nav?`${innerHeight-nav.getBoundingClientRect().top+8}px`:'';t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
 // latihan
 const cur=()=>Q[st.order[st.i]-1];
 const shown=j=>L[st.opts.indexOf(j)];                       // huruf TAMPIL untuk indeks opsi asli

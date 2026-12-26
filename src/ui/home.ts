@@ -23,7 +23,7 @@ export function homeStats(questions: Question[], progress: Progress) {
   };
 }
 
-function countUp(el: HTMLElement, to: number): void {
+export function countUp(el: HTMLElement, to: number): void {
   if (!to || reducedMotion()) {
     el.textContent = String(to);
     return;
@@ -37,15 +37,16 @@ function countUp(el: HTMLElement, to: number): void {
   requestAnimationFrame(step);
 }
 
+/** A new run over `selection`, straight into practice. */
+export function startRun(app: App, selection: RunSelection): void {
+  const opts = { selection, shuffleQuestions: app.shuffle, shuffleOptions: app.shuffle, seed: Date.now() };
+  save(app, { ...app.progress, run: buildRun(app.data.questions, app.progress, opts) });
+  showPractice(app);
+}
+
 export function showHome(app: App): void {
   const { questions, exam } = app.data;
   const stats = homeStats(questions, app.progress);
-
-  const start = (selection: RunSelection) => {
-    const opts = { selection, shuffleQuestions: app.shuffle, shuffleOptions: app.shuffle, seed: Date.now() };
-    save(app, { ...app.progress, run: buildRun(questions, app.progress, opts) });
-    showPractice(app);
-  };
 
   const stat = (value: number, name: string, tone = '') => {
     const number = h('b', { class: tone }, '0');
@@ -55,7 +56,7 @@ export function showHome(app: App): void {
   const counted = (selection: RunSelection, count: number, ...content: (Node | string)[]) =>
     h(
       'button',
-      { class: 'btn block', type: 'button', disabled: !count, onclick: () => start(selection) },
+      { class: 'btn block', type: 'button', disabled: !count, onclick: () => startRun(app, selection) },
       ...content,
       h('span', { class: 'badge' }, String(count)),
     );
@@ -64,7 +65,7 @@ export function showHome(app: App): void {
   const resume = stats.continueAt !== null;
   const primary = h(
     'button',
-    { class: 'btn primary block', type: 'button', onclick: () => (resume ? showPractice(app) : start('all')) },
+    { class: 'btn primary block', type: 'button', onclick: () => (resume ? showPractice(app) : startRun(app, 'all')) },
     icon('play'),
     resume ? `Lanjutkan dari soal #${stats.continueAt}` : 'Mulai latihan',
   );
@@ -149,7 +150,7 @@ export function showHome(app: App): void {
           'div',
           { class: 'actions' },
           primary,
-          resume ? h('div', { class: 'two' }, h('button', { class: 'btn', type: 'button', onclick: () => start('all') }, 'Mulai dari awal'), wrong) : wrong,
+          resume ? h('div', { class: 'two' }, h('button', { class: 'btn', type: 'button', onclick: () => startRun(app, 'all') }, 'Mulai dari awal'), wrong) : wrong,
           counted('bookmarks', stats.bookmarked, icon('bm'), 'Soal bertanda'),
           shuffle,
           h('button', { class: 'btn danger block', type: 'button', 'data-reset': true, onclick: askReset }, icon('trash'), 'Reset progres'),

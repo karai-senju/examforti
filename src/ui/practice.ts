@@ -4,6 +4,7 @@ import { answer, isCorrect, move, shownOptions, toLabels, toggleBookmark } from 
 import { save, type App } from './app.ts';
 import { h, icon, reducedMotion, toast } from './dom.ts';
 import { openDialog } from './dialog.ts';
+import { openGrid } from './grid.ts';
 import { showHome } from './home.ts';
 import { showScreen } from './screen.ts';
 import { showSummary } from './summary.ts';
@@ -220,14 +221,21 @@ export function showPractice(app: App): void {
     sync();
   }
 
-  function go(step: 1 | -1): void {
+  function go(step: number): void {
     save(app, { ...app.progress, run: move(app.progress.run!, app.progress.run!.position + step) });
     if (app.progress.run!.position >= app.progress.run!.order.length) return showSummary(app);
     render(step > 0 ? 'next' : 'prev');
     scrollTo(0, 0);
-    // The button just used may now be disabled: don't drop keyboard focus on <body>.
-    const focused = document.activeElement;
-    if (!focused || focused === document.body || focused.matches(':disabled')) number.focus({ preventScroll: true });
+    // Off the button just used, so A–F and Enter act on the new question instead of skipping it.
+    number.focus({ preventScroll: true });
+  }
+
+  function jump(n: number): void {
+    const { order, position: at } = app.progress.run!;
+    const to = order.indexOf(n);
+    if (to < 0) return toast('Soal ini tidak ada di sesi ini');
+    if (to !== at) return go(to - at);
+    number.focus({ preventScroll: true }); // already here: keep what is ticked
   }
 
   // screen.ts has no leave hook: the listener drops itself once this screen is gone.
@@ -245,6 +253,11 @@ export function showPractice(app: App): void {
     else ({ act, prev, next })[action].click(); // a disabled button ignores it
   }
 
+  const grid = iconButton('Buka daftar soal', 'grid', () => {
+    grid.focus(); // Safari doesn't focus a clicked button; the dialog returns focus here
+    openGrid(app.data.questions, app.progress, current().number, jump);
+  });
+
   const section = h(
     'section',
     { 'aria-label': 'Latihan' },
@@ -253,8 +266,7 @@ export function showPractice(app: App): void {
       { class: 'top' },
       iconButton('Kembali ke beranda', 'home', () => showHome(app)),
       h('div', { class: 'grow' }, h('div', { class: 'meta' }, position, percent), bar),
-      // #13: the question grid dialog.
-      iconButton('Buka daftar soal', 'grid', () => toast('Daftar soal belum tersedia.')),
+      grid,
     ),
     wrap,
     h('div', { class: 'nav' }, prev, h('div', {}, bookmark, act), next),

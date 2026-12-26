@@ -26,10 +26,17 @@ test('validate passes the fixtures, without a count', () => {
 });
 
 test('validate and encrypt require 84 questions for the default private dir only', () => {
-  for (const result of [run('validate', []), run('validate', ['private']), run('encrypt', [], 'latihan')]) {
+  for (const result of [run('validate', []), run('validate', ['private']), run('encrypt', [], 'not-the-fixture-password')]) {
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/1…84/);
   }
+  expect(existsSync(join(tmp, 'public/bundle.bin'))).toBe(false);
+});
+
+test.each([[], ['private'], ['./private']])('encrypt refuses the fixture password for the private dir %j', (...args) => {
+  const result = run('encrypt', args, 'latihan');
+  expect(result.status).toBe(1);
+  expect(result.stderr).toMatch(/latihan/);
   expect(existsSync(join(tmp, 'public/bundle.bin'))).toBe(false);
 });
 

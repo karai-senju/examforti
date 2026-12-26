@@ -52,6 +52,9 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined;
 export function toast(message: string): void {
   const el = document.querySelector('#toast')!;
   el.textContent = message;
+  // Above the practice screen's bottom bar, wherever it sits: stuck to the edge, or mid-page on a short question.
+  const nav = document.querySelector('.nav');
+  (el as HTMLElement).style.bottom = nav ? `${innerHeight - nav.getBoundingClientRect().top + 8}px` : '';
   el.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('on'), 2200);

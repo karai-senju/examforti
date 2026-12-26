@@ -143,7 +143,7 @@ EXAMFORTI_PASSWORD='…' npm run encrypt                      # private/ → pub
 EXAMFORTI_PASSWORD=latihan npm run encrypt -- fixtures out.bin
 ```
 
-Reads `<dir>/questions.json` and `<dir>/exhibits/*`, runs `validateQuestions` (aborts on any error), inlines exhibits as data URLs (mime from extension), writes the bundle. Missing `EXAMFORTI_PASSWORD` → exit 1. The password is only ever read from the environment, never from a file or argument. Changing the password = run it again with the new one and commit `public/bundle.bin`. Old bundles stay in git history and still open with the old password; see [ADR 0002](adr/0002-encrypted-bundle-format.md). Use a strong passphrase (4+ random words).
+Reads `<dir>/questions.json` and `<dir>/exhibits/*`, runs `validateQuestions` (aborts on any error), inlines exhibits as data URLs (mime from extension), writes the bundle. Only the default `private` dir may write `public/bundle.bin`: any other source needs an explicit `[out]` that is not that file, else exit 1. Missing `EXAMFORTI_PASSWORD` → exit 1. The password is only ever read from the environment, never from a file or argument. Changing the password = run it again with the new one and commit `public/bundle.bin`. Old bundles stay in git history and still open with the old password; see [ADR 0002](adr/0002-encrypted-bundle-format.md). Use a strong passphrase (4+ random words).
 
 `public/bundle.bin` is the **real encrypted bundle**, so `npm run dev` / `preview` need the owner's passphrase. The fixture password is `latihan` (public on purpose: the fixture is made up), and the script refuses it (exit 1) when the source is the default `private` dir. For a local try-out with the fixture, write it elsewhere, which never touches `public/bundle.bin`:
 

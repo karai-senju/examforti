@@ -28,7 +28,7 @@ npm run validate -- fixtures     # cek folder lain, tanpa syarat jumlah
 EXAMFORTI_PASSWORD='…' npm run encrypt
 ```
 
-Untuk mencoba secara lokal dengan fixture (soal rekaan, kata sandi `latihan`), tulis ke file lain; perintah ini tidak pernah menimpa `public/bundle.bin`:
+Untuk mencoba secara lokal dengan fixture (soal rekaan, kata sandi `latihan`), tulis ke file lain. Untuk folder selain `private/`, file tujuan wajib disebut dan `encrypt` menolak menulis ke `public/bundle.bin`:
 
 ```sh
 EXAMFORTI_PASSWORD=latihan npm run encrypt -- fixtures /tmp/fixture.bin

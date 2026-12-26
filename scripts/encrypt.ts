@@ -13,6 +13,9 @@ if (!password) fail(['EXAMFORTI_PASSWORD is not set']);
 // The fixture password is public, so it must never lock the real questions.
 if (password === 'latihan' && resolve(dir) === resolve('private'))
   fail(['EXAMFORTI_PASSWORD "latihan" is the public fixture password; use your own passphrase for private/']);
+// Only the real questions may become the committed bundle; an omitted [out] lands here too.
+if (resolve(dir) !== resolve('private') && resolve(out) === resolve('public/bundle.bin'))
+  fail([`only private/ may be written to public/bundle.bin; give another output path for ${dir}`]);
 
 const { file, exhibitNames } = loadQuestions(dir);
 const exhibits = Object.fromEntries(
